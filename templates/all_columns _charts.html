@@ -1,0 +1,50 @@
+<!-- all_columns_chart.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Columns Chart</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gradient-to-r from-red-500 to-orange-500 font-sans">
+  <header class="bg-white py-4 shadow-md">
+    <div class="container mx-auto px-4 flex justify-between items-center">
+      <h1 class="text-xl font-bold text-gray-800">A Fall Prediction Model using XAI LIME</h1>
+      <nav>
+        <ul class="flex space-x-4">
+          <li><a href="{{ url_for('index') }}" class="text-gray-800 hover:text-red-500">Home</a></li>
+          <li class="relative">
+            <a href="#" class="text-gray-800 hover:text-red-500">File</a>
+            <ul class="absolute left-0 mt-2 w-40 bg-white border border-gray-200 rounded-lg shadow-md hidden">
+              <li><a href="{{ url_for('predict') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Predict Fall</a></li>
+              <li><a href="{{ url_for('histogram') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Histogram</a></li>
+              <li><a href="{{ url_for('piecharts') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Pie Chart</a></li>
+              <li><a href="{{ url_for('metrics') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Metrics Plots</a></li>
+              <li><a href="{{ url_for('lime') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">LIME</a></li>
+              <li><a href="{{ url_for('summary') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Summary</a></li>
+            </ul>
+          </li>
+          <li><a href="{{ url_for('about') }}" class="text-gray-800 hover:text-red-500">About</a></li>
+          {% if session.get('logged_in') %}
+            <li><a href="{{ url_for('logout') }}" class="text-gray-800 hover:text-red-500">Logout</a></li>
+          {% else %}
+            <li><a href="{{ url_for('login') }}" class="text-gray-800 hover:text-red-500">Login</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold text-center mb-4">Charts for All Columns</h1>
+    <div class="my-4">
+        <img src="{{ url_for('static', filename=chart_path) }}" alt="Charts for All Columns" class="mx-auto">
+    </div>
+  </div>
+
+  <footer class="bg-gray-800 text-white p-4 text-center">
+    Okoro A Daniel All rights reserved @2024
+  </footer>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Performance Results</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+      .loader {
+        border: 16px solid #f3f3f3;
+        border-top: 16px solid #3498db;
+        border-radius: 50%;
+        width: 120px;
+        height: 120px;
+        animation: spin 2s linear infinite;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 1001;
+      }
+
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+
+      .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.8);
+        z-index: 1000;
+        display: none;
+        text-align: center;
+      }
+
+      .loading-message {
+        position: fixed;
+        top: 60%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 1.5rem;
+        color: #333;
+      }
+    </style>
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        const fileMenu = document.querySelector('.relative');
+        fileMenu.addEventListener('click', function() {
+          const submenu = this.querySelector('ul');
+          submenu.classList.toggle('hidden');
+        });
+      });
+
+      document.addEventListener('DOMContentLoaded', function() {
+        const form = document.querySelector('form');
+        form.addEventListener('submit', function(event) {
+          document.querySelector('.loading-overlay').style.display = 'block';
+          updateLoadingMessage();
+        });
+
+        function updateLoadingMessage() {
+          const messages = ["Loading...", "Preprocessing...", "Training..."];
+          let index = 0;
+          setInterval(() => {
+            if (index < messages.length) {
+              document.querySelector('.loading-message').textContent = messages[index];
+              index++;
+            }
+          }, 1000);
+        }
+      });
+    </script>
+  </head>
+  <body class="bg-gradient-to-r from-red-500 to-orange-500 font-sans">
+    <header class="bg-white py-4 shadow-md">
+      <div class="container mx-auto px-4 flex justify-between items-center">
+        <h1 class="text-xl font-bold text-gray-800">A Fall Prediction Model using XAI LIME</h1>
+        <nav>
+          <ul class="flex space-x-4">
+            <li><a href="{{ url_for('index') }}" class="text-gray-800 hover:text-red-500">Home</a></li>
+            <li class="relative">
+              <a href="#" class="text-gray-800 hover:text-red-500">File</a>
+              <ul class="absolute left-0 mt-2 w-40 bg-white border border-gray-200 rounded-lg shadow-md hidden">
+                <li><a href="{{ url_for('predict') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Predict Fall</a></li>
+                <li><a href="{{ url_for('results') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Results</a></li>
+                <li><a href="{{ url_for('metrics') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Metrics Performance</a></li>
+             <li><a href="{{ url_for('piecharts') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Pie Charts</a></li>
+            </li>
+          </ul>
+            <li><a href="{{ url_for('about') }}" class="text-gray-800 hover:text-red-500">About</a></li>
+            {% if session.get('logged_in') %}
+              <li><a href="{{ url_for('logout') }}" class="text-gray-800 hover:text-red-500">Logout</a></li>
+            {% else %}
+              <li><a href="{{ url_for('login') }}" class="text-gray-800 hover:text-red-500">Login</a></li>
+            {% endif %}
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-6 m-8">
+      <div class="mb-8">
+        <h3 class="text-2xl font-bold text-center  mb-6">Chi-Square Ranking Plots</h3>
+        <div class="flex justify-center">
+          <img src="{{ url_for('static', filename=chi_square_plot_path.split('/')[-1]) }}" alt="Chi-Square Plot" class="w-full max-w-lg shadow-lg rounded-lg">
+        </div>
+      </div>
+      <div class="mb-8">
+        <h3 class="text-2xl font-bold text-center mb-6">RFE Ranking Plots</h3>
+        <div class="flex justify-center">
+          <img src="{{ url_for('static', filename=feature_plot_path.split('/')[-1]) }}" alt="Feature Importance Plot" class="w-full max-w-lg shadow-lg rounded-lg">
+        </div>
+      </div>
+      <div class="mb-8">
+        <div class="flex flex-col items-center justify-center">
+         <div class="overflow-x-auto sm:-mx-6 lg:-mx-8">
+             <div class="overflow-hidden">
+               <table class="w-full max-w-4xl mx-auto text-sm text-gray-500 font-light bg-white shadow-lg rounded-lg overflow-hidden">
+                 <caption class="bg-gradient-to-r from-blue-500 to-indigo-600 p-5 text-2xl font-bold text-white">
+                     Chi-Square Test Significance Results
+                 </caption>
+                 <thead class="bg-gray-100 text-gray-700">
+                     <tr>
+                         <th scope="col" class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider">S/N</th>
+                         <th scope="col" class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider">Features</th>
+                         <th scope="col" class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider">P-Value</th>
+                         <th scope="col" class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider">Significant</th>
+                     </tr>
+                 </thead>
+                 <tbody>
+                     {% for result in chi_square_results %}
+                     <tr class="hover:bg-gray-50 transition-colors duration-200 border-b border-gray-200">
+                         <td class="px-6 py-4 text-gray-800 font-medium whitespace-nowrap">{{ loop.index + ((current_page - 1) * 10) }}</td>
+                         <td class="px-6 py-4 text-gray-700">{{ result[0] }}</td>
+                         <td class="px-6 py-4 text-gray-700">{{ result[1] | round(4) }}</td>
+                         <td class="px-6 py-4 font-semibold {{ 'text-green-600' if result[2] == 'Yes' else 'text-red-600' }}">
+                             {{ result[2] }}
+                         </td>
+                     </tr>
+                     {% endfor %}
+                 </tbody>
+             </table>
+             
+             <!-- Pagination Controls -->
+             <div class="flex justify-center items-center mt-4">
+                 {% if current_page > 1 %}
+                 <a href="{{ url_for('top_features', page=current_page - 1) }}" class="px-3 py-1 mx-1 text-white bg-blue-500 hover:bg-blue-600 rounded-md">
+                     Previous
+                 </a>
+                 {% endif %}
+             
+                 <span class="px-3 py-1 mx-1 text-gray-700">Page {{ current_page }} of {{ total_pages }}</span>
+             
+                 {% if current_page < total_pages %}
+                 <a href="{{ url_for('top_features', page=current_page + 1) }}" class="px-3 py-1 mx-1 text-white bg-blue-500 hover:bg-blue-600 rounded-md">
+                     Next
+                 </a>
+                 {% endif %}
+             </div>
+             
+             
+             </div>
+           
+         </div>
+       </div>
+
+     </div>
+    </div>
+
+    <div class="loading-overlay">
+      <div class="loader"></div>
+      <div class="loading-message">Loading...</div>
+    </div>
+  </body>
+</html>

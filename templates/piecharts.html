@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pie Charts</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+      .loader {
+        border: 16px solid #f3f3f3;
+        border-top: 16px solid #3498db;
+        border-radius: 50%;
+        width: 120px;
+        height: 120px;
+        animation: spin 2s linear infinite;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 1001;
+      }
+
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+
+      .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.8);
+        z-index: 1000;
+        display: none;
+        text-align: center;
+      }
+
+      .loading-message {
+        position: fixed;
+        top: 60%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 1.5rem;
+        color: #333;
+      }
+    </style>
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        const fileMenu = document.querySelector('.relative');
+        fileMenu.addEventListener('click', function() {
+          const submenu = this.querySelector('ul');
+          submenu.classList.toggle('hidden');
+        });
+      });
+
+      document.addEventListener('DOMContentLoaded', function() {
+        const form = document.querySelector('form');
+        form.addEventListener('submit', function(event) {
+          document.querySelector('.loading-overlay').style.display = 'block';
+          updateLoadingMessage();
+        });
+
+        function updateLoadingMessage() {
+          const messages = ["Loading...", "Preprocessing...", "Training..."];
+          let index = 0;
+          setInterval(() => {
+            if (index < messages.length) {
+              document.querySelector('.loading-message').textContent = messages[index];
+              index++;
+            }
+          }, 1000);
+        }
+      });
+    </script>
+</head>
+<body class="bg-gray-100">
+
+  <header class="bg-white py-4 shadow-md">
+    <div class="container mx-auto px-4 flex justify-between items-center">
+      <h1 class="text-xl font-bold text-gray-800">A Fall Prediction Model using XAI LIME</h1>
+      <nav>
+        <ul class="flex space-x-4">
+          <li><a href="{{ url_for('index') }}" class="text-gray-800 hover:text-red-500">Home</a></li>
+          <li class="relative">
+            <a href="#" class="text-gray-800 hover:text-red-500">File</a>
+            <ul class="absolute left-0 mt-2 w-40 bg-white border border-gray-200 rounded-lg shadow-md hidden">
+              <li><a href="{{ url_for('results') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Results</a></li>
+              <li><a href="{{ url_for('predict') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Predict Fall</a></li>
+              <li><a href="{{ url_for('metrics') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Metrics Performance</a></li>
+              <li><a href="{{ url_for('top_features') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">RFE Features</a></li>
+            </ul>
+          </li>
+          <li><a href="{{ url_for('about') }}" class="text-gray-800 hover:text-red-500">About</a></li>
+          {% if session.get('logged_in') %}
+            <li><a href="{{ url_for('logout') }}" class="text-gray-800 hover:text-red-500">Logout</a></li>
+          {% else %}
+            <li><a href="{{ url_for('login') }}" class="text-gray-800 hover:text-red-500">Login</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <h2 class="text-lg font-semibold mb-4">All Categorical Feature Pie Charts</h2>
+  <div class="grid grid-cols-2 gap-6">
+      {% for path in pie_chart_paths %}
+      <img src="{{ url_for('static', filename=path.split('/')[-1]) }}" alt="Pie Chart" class="rounded shadow-lg">
+      {% endfor %}
+  </div>
+  
+  <h2 class="text-lg font-semibold mt-8 mb-4">Chi-Square Significant Feature Pie Charts</h2>
+  <div class="grid grid-cols-2 gap-6">
+      {% for path in chi_square_pie_chart_paths %}
+      <img src="{{ url_for('static', filename=path.split('/')[-1]) }}" alt="Chi-Square Pie Chart" class="rounded shadow-lg">
+      {% endfor %}
+  </div>
+  
+
+  <footer class="bg-gray-800 text-white py-4 text-center">
+    <p>&copy; 2024 Fall Prediction Model. All rights reserved.</p>
+  </footer>
+
+</body>
+</html>

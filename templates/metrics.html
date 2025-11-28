@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Metrics Plots</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const fileMenu = document.querySelector('.relative');
+      fileMenu.addEventListener('click', function() {
+        const submenu = this.querySelector('ul');
+        submenu.classList.toggle('hidden');
+      });
+    });
+  </script>
+</head>
+<body class="bg-gradient-to-r from-red-500 to-orange-500 font-sans">
+  <header class="bg-white py-4 shadow-md">
+    <div class="container mx-auto px-4 flex justify-between items-center">
+      <h1 class="text-xl font-bold text-gray-800">A Fall Prediction Model using XAI LIME</h1>
+      <nav>
+        <ul class="flex space-x-4">
+          <li><a href="{{ url_for('index') }}" class="text-gray-800 hover:text-red-500">Home</a></li>
+          <li class="relative">
+            <a href="#" class="text-gray-800 hover:text-red-500">File</a>
+            <ul class="absolute left-0 mt-2 w-40 bg-white border border-gray-200 rounded-lg shadow-md hidden">
+              <li><a href="{{ url_for('predict') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Predict Fall</a></li>
+              <li><a href="{{ url_for('results') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Results</a></li>
+              <li><a href="{{ url_for('piecharts') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Pie Charts</a></li>
+              <li><a href="{{ url_for('top_features') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">RFE Features</a></li>
+            </ul>
+          </li>
+          <li><a href="{{ url_for('about') }}" class="text-gray-800 hover:text-red-500">About</a></li>
+          {% if session.get('logged_in') %}
+            <li><a href="{{ url_for('logout') }}" class="text-gray-800 hover:text-red-500">Logout</a></li>
+          {% else %}
+            <li><a href="{{ url_for('login') }}" class="text-gray-800 hover:text-red-500">Login</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+
+  <div class="container mx-auto py-8">
+    <h2 class="text-2xl font-bold text-center mb-6">Model Evaluation Metrics</h2>
+    <div class="flex justify-center pb-16">
+      <img src="{{ url_for('static', filename=metrics_plot_path.split('/')[-1]) }}" alt="Model Metrics" class="rounded-lg shadow-md">
+    </div>
+  </div>
+  <footer class="bg-gray-800 text-white p-4 text-center fixed bottom-0 w-full">
+    Okoro A Daniel All rights reserved @2024
+  </footer>
+</body>
+</html>

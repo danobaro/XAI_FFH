@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Model Performance Results</title>
+        <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+        <style>
+          .loader {
+            border: 16px solid #f3f3f3;
+            border-top: 16px solid #3498db;
+            border-radius: 50%;
+            width: 120px;
+            height: 120px;
+            animation: spin 2s linear infinite;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1001;
+          }
+    
+          @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+          }
+    
+          .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            z-index: 1000;
+            display: none;
+            text-align: center;
+          }
+    
+          .loading-message {
+            position: fixed;
+            top: 60%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5rem;
+            color: #333;
+          }
+        </style>
+        <script>
+          document.addEventListener('DOMContentLoaded', function() {
+            const fileMenu = document.querySelector('.relative');
+            fileMenu.addEventListener('click', function() {
+              const submenu = this.querySelector('ul');
+              submenu.classList.toggle('hidden');
+            });
+          });
+    
+          document.addEventListener('DOMContentLoaded', function() {
+            const form = document.querySelector('form');
+            form.addEventListener('submit', function(event) {
+              document.querySelector('.loading-overlay').style.display = 'block';
+              updateLoadingMessage();
+            });
+    
+            function updateLoadingMessage() {
+              const messages = ["Loading...", "Preprocessing...", "Training..."];
+              let index = 0;
+              setInterval(() => {
+                if (index < messages.length) {
+                  document.querySelector('.loading-message').textContent = messages[index];
+                  index++;
+                }
+              }, 1000);
+            }
+          });
+        </script>
+      </head>
+<body class="bg-gradient-to-r from-red-500 to-orange-500 font-sans">
+    <header class="bg-white py-4 shadow-md">
+        <div class="container mx-auto px-4 flex justify-between items-center">
+          <h1 class="text-xl font-bold text-gray-800">A Fall Prediction Model using XAI LIME</h1>
+          <nav>
+            <ul class="flex space-x-4">
+              <li><a href="{{ url_for('index') }}" class="text-gray-800 hover:text-red-500">Home</a></li>
+              <li class="relative">
+                <a href="#" class="text-gray-800 hover:text-red-500">File</a>
+                <ul class="absolute left-0 mt-2 w-40 bg-white border border-gray-200 rounded-lg shadow-md hidden">
+                  <li><a href="{{ url_for('predict') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Predict Fall</a></li>
+                  <li><a href="{{ url_for('results') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Results</a></li>
+                </ul>
+              </li>
+              <li><a href="{{ url_for('about') }}" class="text-gray-800 hover:text-red-500">About</a></li>
+              {% if session.get('logged_in') %}
+                <li><a href="{{ url_for('logout') }}" class="text-gray-800 hover:text-red-500">Logout</a></li>
+              {% else %}
+                <li><a href="{{ url_for('login') }}" class="text-gray-800 hover:text-red-500">Login</a></li>
+              {% endif %}
+            </ul>
+          </nav>
+        </div>
+      </header>
+    
+
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold text-center mb-4">Upload Dataset and Configure Model</h1>
+        <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data" class="max-w-md mx-auto bg-white p-6 rounded-lg shadow-md">
+            <div class="mb-4">
+                <input type="file" name="file" class="border border-gray-300 rounded-md px-4 py-2 w-full" required>
+            </div>
+            <!-- Removed "Select Features" dropdown from here -->
+            <div class="mb-4">
+                <label for="num_samples" class="block text-gray-700 font-semibold mb-2">Number of LIME Outputs:</label>
+                <input type="number" name="num_samples" id="num_samples" class="border border-gray-300 rounded-md px-4 py-2 w-full" min="1" max="100" value="1" required>
+            </div>
+            <div class="mb-4">
+                <label for="explanation_type" class="block text-gray-700 font-semibold mb-2">Explanation Type:</label>
+                <select name="explanation_type" id="explanation_type" class="border border-gray-300 rounded-md px-4 py-2 w-full">
+                    <option value="LIME">LIME</option>
+                </select>
+            </div>
+            <button type="submit" class="w-full bg-red-500 text-white p-2 rounded-lg hover:bg-red-700">Upload and Train</button>
+        </form>
+    </div>
+    <div class="loading-overlay">
+        <div class="loader"></div>
+        <div class="loading-message">Loading...</div>
+    </div>
+    <footer class="bg-gray-800 text-white p-4 text-center fixed bottom-0 w-full">
+        Okoro A Daniel All rights reserved @2024
+    </footer>
+</body>
+</html>

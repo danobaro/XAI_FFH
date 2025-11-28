@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+          const fileMenu = document.querySelector('.relative');
+          fileMenu.addEventListener('click', function() {
+            const submenu = this.querySelector('ul');
+            submenu.classList.toggle('hidden');
+          });
+        });
+      </script>
+</head>
+<body class="bg-gradient-to-r from-red-500 to-orange-500 font-sans">
+  <header class="bg-white py-4 shadow-md">
+    <div class="container mx-auto px-4 flex justify-between items-center">
+      <h1 class="text-xl font-bold text-gray-800">A Fall Prediction Model using XAI LIME</h1>
+      <nav>
+        <ul class="flex space-x-4">
+          <li><a href="{{ url_for('index') }}" class="text-gray-800 hover:text-red-500">Home</a></li>
+          <li class="relative">
+            <a class="text-gray-800 hover:text-red-500">File</a>
+            <ul class="absolute left-0 mt-2 w-40 bg-white border border-gray-200 rounded-lg shadow-md hidden">
+              <li><a href="{{ url_for('predict') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Predict Fall</a></li>
+             <li><a href="{{ url_for('results') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Results</a></li>
+              <li><a href="{{ url_for('metrics') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Metrics Performance</a></li>
+              <li><a href="{{ url_for('top_features') }}" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">RFE Features</a></li>
+            </ul>
+          </li>
+          <li><a href="{{ url_for('about') }}" class="text-gray-800 hover:text-red-500">About</a></li>
+          {% if session.get('logged_in') %}
+            <li><a href="{{ url_for('logout') }}" class="text-gray-800 hover:text-red-500">Logout</a></li>
+          {% else %}
+            <li><a href="{{ url_for('login') }}" class="text-gray-800 hover:text-red-500">Login</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+    <div class="container mx-auto mt-2 px-4 py-8 bg-gray-100">
+        <h1 class="text-3xl font-bold text-center mb-4">About This Project</h1>
+        <p class="text-xl text-gray-700 leading-loose">
+            This project aims to develop an explainable AI-based machine learning model for proactive fall prediction in construction sites. By using advanced machine learning techniques and explainable AI tools like LIME, this project seeks to provide accurate fall predictions while also offering insights into the model's decision-making process.
+        </p>
+    </div>
+   
+</body>
+</html>
